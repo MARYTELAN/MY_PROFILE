@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student System</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+body{
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    margin:0;
+    padding:30px;
+    display:flex;
+    justify-content:center;
+}
+
+/* MAIN CARD */
+.container{
+    width:420px;
+    background:#ffffff;
+    border-radius:18px;
+    padding:25px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+
+/* TITLE */
+h2{
+    text-align:center;
+    margin-bottom:20px;
+    color:#1e3c72;
+    font-size:22px;
+    letter-spacing:1px;
+}
+
+/* INPUTS */
+input{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:1px solid #ddd;
+    border-radius:10px;
+    outline:none;
+    font-size:14px;
+    transition:0.2s;
+}
+
+input:focus{
+    border-color:#1e3c72;
+    box-shadow:0 0 5px rgba(30,60,114,0.3);
+}
+
+/* BUTTONS */
+button{
+    width:48%;
+    padding:10px;
+    margin:5px 1%;
+    border:none;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+/* BUTTON COLORS */
+button:hover{
+    transform:scale(1.03);
+}
+
+.add{ background:#2ecc71; color:white; }
+.update{ background:#f39c12; color:white; }
+.delete{ background:#e74c3c; color:white; }
+.search{ background:#3498db; color:white; }
+.clear{ background:#7f8c8d; color:white; width:100%; }
+
+/* LIST */
+ul{
+    list-style:none;
+    padding:0;
+    margin-top:15px;
+}
+
+li{
+    background:#f8f9fb;
+    padding:12px;
+    margin:6px 0;
+    border-radius:10px;
+    cursor:pointer;
+    border-left:5px solid #1e3c72;
+    transition:0.2s;
+    font-size:14px;
+}
+
+li:hover{
+    background:#eef3ff;
+    transform:translateX(3px);
+}
+
+/* SEARCH BOX */
+#search{
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Student Management System</h2>
+
+<input type="text" id="name" placeholder="Full Name">
+<input type="text" id="email" placeholder="Email Address">
+<input type="text" id="age" placeholder="Age">
+
+<input type="text" id="search" placeholder="Search student name">
+
+<div style="display:flex; flex-wrap:wrap;">
+<button class="add" onclick="addStudent()">ADD</button>
+<button class="update" onclick="updateStudent()">UPDATE</button>
+<button class="delete" onclick="deleteStudent()">DELETE</button>
+<button class="search" onclick="searchStudent()">SEARCH</button>
+</div>
+
+<button class="clear" onclick="clearFields()">CLEAR FIELDS</button>
+
+<ul id="list"></ul>
+
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let selectedIndex = -1;
+
+function displayStudents(){
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    students.forEach((s, index)=>{
+        let li = document.createElement("li");
+        li.textContent = `${s.name} • ${s.email} • ${s.age}`;
+
+        li.onclick = function(){
+            document.getElementById("name").value = s.name;
+            document.getElementById("email").value = s.email;
+            document.getElementById("age").value = s.age;
+            selectedIndex = index;
+        };
+
+        list.appendChild(li);
+    });
+
+    localStorage.setItem("students", JSON.stringify(students));
+}
+
+function addStudent(){
+    let name = name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let age = document.getElementById("age").value;
+
+    if(name && email && age){
+        students.push({name,email,age});
+        displayStudents();
+        clearFields();
+    }else{
+        alert("Please complete all fields!");
+    }
+}
+
+function updateStudent(){
+    if(selectedIndex === -1){
+        alert("Select a student first!");
+        return;
+    }
+
+    students[selectedIndex] = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        age: document.getElementById("age").value
+    };
+
+    displayStudents();
+    clearFields();
+    selectedIndex = -1;
+}
+
+function deleteStudent(){
+    if(selectedIndex === -1){
+        alert("Select a student first!");
+        return;
+    }
+
+    students.splice(selectedIndex,1);
+    displayStudents();
+    clearFields();
+    selectedIndex = -1;
+}
+
+function searchStudent(){
+    let keyword = document.getElementById("search").value.toLowerCase();
+
+    let filtered = students.filter(s =>
+        s.name.toLowerCase().includes(keyword)
+    );
+
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    filtered.forEach((s)=>{
+        let li = document.createElement("li");
+        li.textContent = `${s.name} • ${s.email} • ${s.age}`;
+        list.appendChild(li);
+    });
+}
+
+function clearFields(){
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("age").value = "";
+}
+
+displayStudents();
+</script>
+
+</body>
+</html>
